@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Tarik Tambang: Sifat Koligatif Larutan</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-align: center;
+            font-size: 1.8rem;
+        }
+
+        .subtitle {
+            color: #aaa;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        /* Arena Tarik Tambang */
+        .arena {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 140px;
+            background: linear-gradient(to bottom, #333 50%, #222 50%);
+            border: 4px solid #555;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+            margin-bottom: 20px;
+        }
+
+        .center-line {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background-color: #ff4757;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .rope-container {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 20px;
+            transform: translateY(-50%);
+            transition: transform 0.4s ease-out;
+        }
+
+        .rope {
+            position: absolute;
+            top: 50%;
+            left: -200px;
+            width: 1200px;
+            height: 12px;
+            background: #d35400;
+            border-radius: 6px;
+            transform: translateY(-50%);
+        }
+
+        .ribbon {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 16px;
+            height: 30px;
+            background-color: #e74c3c;
+            transform: translate(-50%, -50%);
+            border-radius: 3px;
+            box-shadow: 0 0 8px #e74c3c;
+        }
+
+        .team {
+            position: absolute;
+            top: -35px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .team-black {
+            right: 50%;
+            margin-right: 50px;
+        }
+
+        .team-white {
+            left: 50%;
+            margin-left: 50px;
+        }
+
+        .player {
+            width: 35px;
+            height: 60px;
+            border-radius: 15px 15px 5px 5px;
+        }
+
+        .player-black {
+            background-color: #000;
+            border: 2px solid #555;
+        }
+
+        .player-white {
+            background-color: #fff;
+            border: 2px solid #ccc;
+        }
+
+        /* Panel Soal & Kuis */
+        .quiz-container {
+            width: 100%;
+            max-width: 800px;
+            background: #2a2a2a;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            border: 1px solid #444;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #444;
+            padding-bottom: 8px;
+        }
+
+        .question-number {
+            font-weight: bold;
+            color: #2ed573;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            line-height: 1.4;
+            margin-bottom: 15px;
+            min-height: 50px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+
+        .option-item {
+            background: #333;
+            padding: 10px 15px;
+            border-radius: 6px;
+            border: 1px solid #444;
+            font-size: 0.95rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .key-badge {
+            font-size: 0.75rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .badge-black { background: #000; color: #fff; border: 1px solid #666; }
+        .badge-white { background: #fff; color: #000; }
+
+        /* Panduan Kontrol */
+        .controls-guide {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 800px;
+            margin-top: 15px;
+            gap: 15px;
+        }
+
+        .guide-box {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .guide-black { background: #111; border: 1px solid #444; color: #ddd; }
+        .guide-white { background: #eee; border: 1px solid #ccc; color: #111; }
+
+        .key-hint {
+            display: inline-block;
+            background: rgba(150,150,150,0.3);
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-weight: bold;
+        }
+
+        /* Feedback Pesan Flash */
+        .feedback-msg {
+            text-align: center;
+            font-weight: bold;
+            height: 24px;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+
+        /* Overlay Winner */
+        .winner-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            z-index: 10;
+        }
+
+        .winner-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .btn-restart {
+            padding: 10px 25px;
+            background: #2ed573;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 1rem;
+        }
+
+        .btn-restart:hover { background: #26af5f; }
+    </style>
+</head>
+<body>
+
+    <h1>Tarik Tambang Edukasi</h1>
+    <div class="subtitle">Sifat Koligatif Larutan (Hitam vs Putih)</div>
+
+    <div class="arena">
+        <div class="center-line"></div>
+        
+        <div class="rope-container" id="ropeContainer">
+            <div class="rope">
+                <div class="ribbon"></div>
+            </div>
+            
+            <div class="team team-black">
+                <div class="player player-black"></div>
+                <div class="player player-black"></div>
+                <div class="player player-black"></div>
+            </div>
+
+            <div class="team team-white">
+                <div class="player player-white"></div>
+                <div class="player player-white"></div>
+                <div class="player player-white"></div>
+            </div>
+        </div>
+
+        <div class="winner-overlay" id="winnerOverlay">
+            <h2 id="winnerText" style="font-size: 2rem;">TIM HITAM MENANG!</h2>
+            <button class="btn-restart" onclick="restartGame()">Main Lagi</button>
+        </div>
+    </div>
+
+    <div class="quiz-container">
+        <div class="question-header">
+            <span class="question-number" id="qNumber">Soal 1/20</span>
+            <span id="qType" style="font-size: 0.85rem; color: #aaa;">Pilihan Ganda</span>
+        </div>
+        <div class="question-text" id="qText">Memuat soal...</div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="feedback-msg" id="feedbackMsg"></div>
+    </div>
+
+    <div class="controls-guide">
+        <div class="guide-box guide-black">
+            <strong>KONTROL TIM HITAM</strong><br>
+            PG: <span class="key-hint">A</span> <span class="key-hint">B</span> <span class="key-hint">C</span> <span class="key-hint">D</span> <span class="key-hint">E</span><br>
+            B/S: <span class="key-hint">B</span> (Benar) / <span class="key-hint">S</span> (Salah)
+        </div>
+        <div class="guide-box guide-white">
+            <strong>KONTROL TIM PUTIH</strong><br>
+            PG: <span class="key-hint">1</span> <span class="key-hint">2</span> <span class="key-hint">3</span> <span class="key-hint">4</span> <span class="key-hint">5</span> (A-E)<br>
+            B/S: <span class="key-hint">B</span> (Benar) / <span class="key-hint">S</span> (Salah)
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            // Pilihan Ganda (1-15)
+            { type: "PG", q: "Sifat koligatif larutan adalah sifat larutan yang bergantung pada …", options: ["A. jenis zat terlarut", "B. jenis pelarut saja", "C. jumlah partikel zat terlarut", "D. warna larutan", "E. massa jenis larutan"], answer: "C" },
+            { type: "PG", q: "Yang termasuk sifat koligatif larutan adalah …", options: ["A. tekanan osmotik", "B. warna larutan", "C. massa jenis", "D. viskositas", "E. daya hantar listrik"], answer: "A" },
+            { type: "PG", q: "Penambahan zat terlarut yang tidak mudah menguap ke dalam pelarut akan menyebabkan tekanan uap larutan …", options: ["A. meningkat", "B. menurun", "C. tetap", "D. menjadi nol", "E. tidak dapat ditentukan"], answer: "B" },
+            { type: "PG", q: "Rumus untuk menentukan kenaikan titik didih larutan adalah …", options: ["A. ΔTb = Kb × m", "B. ΔTb = Kf × m", "C. ΔTb = m/Kb", "D. ΔTb = Kb/m", "E. ΔTb = Kf/Kb"], answer: "A" },
+            { type: "PG", q: "Jika suatu larutan memiliki molalitas 2 mol/kg dan Kb pelarutnya 0,52 °C kg/mol, maka kenaikan titik didihnya adalah …", options: ["A. 0,26 °C", "B. 0,52 °C", "C. 1,04 °C", "D. 2,52 °C", "E. 4,00 °C"], answer: "C" },
+            { type: "PG", q: "Rumus penurunan titik beku larutan nonelektrolit adalah …", options: ["A. ΔTf = Kb × m", "B. ΔTf = Kf × m", "C. ΔTf = Kf/m", "D. ΔTf = m/Kf", "E. ΔTf = Kb/Kf"], answer: "B" },
+            { type: "PG", q: "Sebanyak 0,5 mol zat nonelektrolit dilarutkan dalam 1 kg air. Jika Kf air = 1,86 °C kg/mol, titik beku larutan adalah …", options: ["A. 0,93 °C", "B. −0,93 °C", "C. 1,86 °C", "D. −1,86 °C", "E. −2,36 °C"], answer: "B" },
+            { type: "PG", q: "Larutan yang memiliki tekanan osmotik paling besar pada suhu dan konsentrasi yang sama adalah …", options: ["A. larutan glukosa 0,1 M", "B. larutan urea 0,1 M", "C. larutan NaCl 0,1 M", "D. larutan sukrosa 0,1 M", "E. larutan fruktosa 0,1 M"], answer: "C" },
+            { type: "PG", q: "Faktor van’t Hoff (i) untuk NaCl yang terionisasi sempurna dalam air adalah …", options: ["A. 0,5", "B. 1", "C. 1,5", "D. 2", "E. 3"], answer: "D" },
+            { type: "PG", q: "Persamaan tekanan osmotik larutan adalah …", options: ["A. π = MRT", "B. π = Kf m", "C. π = Kb m", "D. π = nRT", "E. π = P × V"], answer: "A" },
+            { type: "PG", q: "Dua larutan memiliki konsentrasi sama, yaitu 0,1 M. Larutan A adalah glukosa dan larutan B adalah CaCl₂ yang terionisasi sempurna. Perbandingan tekanan osmotik A : B adalah …", options: ["A. 1 : 1", "B. 1 : 2", "C. 1 : 3", "D. 2 : 1", "E. 3 : 1"], answer: "C" },
+            { type: "PG", q: "Larutan elektrolit memiliki efek koligatif lebih besar dibandingkan larutan nonelektrolit dengan konsentrasi yang sama karena …", options: ["A. elektrolit memiliki massa molekul lebih besar", "B. elektrolit menghasilkan lebih banyak partikel dalam larutan", "C. elektrolit memiliki titik didih lebih tinggi", "D. elektrolit tidak dapat larut dalam air", "E. elektrolit selalu bersifat asam"], answer: "B" },
+            { type: "PG", q: "Peristiwa penggunaan garam untuk mencairkan es di jalan bersalju merupakan penerapan …", options: ["A. kenaikan titik didih", "B. penurunan tekanan uap", "C. penurunan titik beku", "D. tekanan osmotik", "E. kenaikan tekanan uap"], answer: "C" },
+            { type: "PG", q: "Larutan yang mempunyai titik beku paling rendah, jika konsentrasinya sama, adalah …", options: ["A. glukosa", "B. sukrosa", "C. NaCl", "D. urea", "E. etanol"], answer: "C" },
+            { type: "PG", q: "Jika konsentrasi partikel zat terlarut dalam suatu larutan semakin besar, maka tekanan osmotiknya akan …", options: ["A. semakin kecil", "B. tetap", "C. semakin besar", "D. menjadi nol", "E. tidak berubah"], answer: "C" },
+            // Benar/Salah (16-20)
+            { type: "BS", q: "Sifat koligatif larutan bergantung pada jumlah partikel zat terlarut, bukan identitas kimianya.", options: ["A. Benar", "B. Salah"], answer: "BENAR" },
+            { type: "BS", q: "Penambahan zat terlarut nonvolatil menyebabkan titik didih larutan lebih rendah daripada pelarut murni.", options: ["A. Benar", "B. Salah"], answer: "SALAH" },
+            { type: "BS", q: "Larutan elektrolit dapat memiliki efek koligatif lebih besar daripada larutan nonelektrolit pada konsentrasi yang sama.", options: ["A. Benar", "B. Salah"], answer: "BENAR" },
+            { type: "BS", q: "Tekanan osmotik berbanding lurus dengan suhu mutlak dan konsentrasi partikel zat terlarut.", options: ["A. Benar", "B. Salah"], answer: "BENAR" },
+            { type: "BS", q: "Penurunan titik beku dan kenaikan titik didih merupakan dua contoh sifat koligatif larutan.", options: ["A. Benar", "B. Salah"], answer: "BENAR" }
+        ];
+
+        let currentQIndex = 0;
+        let ropePosition = 0; // Negative = Left (Black), Positive = Right (White)
+        const pullDistance = 40; // Piksel per jawaban benar
+        const winThreshold = 160; // Batas menang
+        let isQuestionActive = true;
+
+        // Element Referensi
+        const qNumberEl = document.getElementById('qNumber');
+        const qTypeEl = document.getElementById('qType');
+        const qTextEl = document.getElementById('qText');
+        const optionsGridEl = document.getElementById('optionsGrid');
+        const ropeContainer = document.getElementById('ropeContainer');
+        const feedbackMsg = document.getElementById('feedbackMsg');
+        const winnerOverlay = document.getElementById('winnerOverlay');
+        const winnerText = document.getElementById('winnerText');
+
+        function loadQuestion() {
+            if (currentQIndex >= questions.length) {
+                // Jika soal habis, tentukan pemenang berdasarkan posisi tali
+                if (ropePosition < 0) endGame("TIM HITAM MENANG (Unggul Skor)!");
+                else if (ropePosition > 0) endGame("TIM PUTIH MENANG (Unggul Skor)!");
+                else endGame("SERI!");
+                return;
+            }
+
+            isQuestionActive = true;
+            feedbackMsg.innerText = "";
+            const currentQ = questions[currentQIndex];
+
+            qNumberEl.innerText = `Soal ${currentQIndex + 1}/${questions.length}`;
+            qTypeEl.innerText = currentQ.type === "PG" ? "Pilihan Ganda" : "Benar / Salah";
+            qTextEl.innerText = currentQ.q;
+
+            optionsGridEl.innerHTML = "";
+
+            if (currentQ.type === "PG") {
+                const keysBlack = ["A", "B", "C", "D", "E"];
+                const keysWhite = ["1", "2", "3", "4", "5"];
+
+                currentQ.options.forEach((opt, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'option-item';
+                    div.innerHTML = `
+                        <span>${opt}</span>
+                        <div>
+                            <span class="key-badge badge-black">Hitam: ${keysBlack[idx]}</span>
+                            <span class="key-badge badge-white">Putih: ${keysWhite[idx]}</span>
+                        </div>
+                    `;
+                    optionsGridEl.appendChild(div);
+                });
+            } else {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+                div.style.justifyContent = "space-around";
+                div.innerHTML = `
+                    <span><strong>A. Benar</strong> (Tekan B)</span>
+                    <span><strong>B. Salah</strong> (Tekan S)</span>
+                `;
+                optionsGridEl.appendChild(div);
+            }
+        }
+
+        // Pemetaan Input Keyboard
+        document.addEventListener('keydown', (e) => {
+            if (!isQuestionActive) return;
+
+            const key = e.key.toUpperCase();
+            const currentQ = questions[currentQIndex];
+
+            let blackAns = null;
+            let whiteAns = null;
+
+            if (currentQ.type === "PG") {
+                // Tim Hitam (A, B, C, D, E)
+                if (['A', 'B', 'C', 'D', 'E'].includes(key)) {
+                    blackAns = key;
+                }
+                // Tim Putih (1, 2, 3, 4, 5) -> Konversi ke A, B, C, D, E
+                const whiteMapping = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E' };
+                if (whiteMapping[key]) {
+                    whiteAns = whiteMapping[key];
+                }
+            } else {
+                // Benar / Salah untuk kedua tim
+                if (key === 'B') {
+                    blackAns = "BENAR";
+                    whiteAns = "BENAR";
+                } else if (key === 'S') {
+                    blackAns = "SALAH";
+                    whiteAns = "SALAH";
+                }
+            }
+
+            // Proses Jawaban
+            if (blackAns) {
+                processAnswer("Hitam", blackAns, currentQ.answer);
+            } else if (whiteAns) {
+                processAnswer("Putih", whiteAns, currentQ.answer);
+            }
+        });
+
+        function processAnswer(team, givenAnswer, correctAnswer) {
+            isQuestionActive = false;
+
+            if (givenAnswer === correctAnswer) {
+                feedbackMsg.style.color = "#2ed573";
+                feedbackMsg.innerText = `Jawaban Tim ${team} BENAR! (+Tarik Tali)`;
+                
+                if (team === "Hitam") {
+                    ropePosition -= pullDistance;
+                } else {
+                    ropePosition += pullDistance;
+                }
+                
+                ropeContainer.style.transform = `translate(${ropePosition}px, -50%)`;
+            } else {
+                feedbackMsg.style.color = "#ff4757";
+                feedbackMsg.innerText = `Jawaban Tim ${team} SALAH!`;
+            }
+
+            // Cek Kemenangan
+            if (ropePosition <= -winThreshold) {
+                setTimeout(() => endGame("TIM HITAM MENANG!"), 600);
+            } else if (ropePosition >= winThreshold) {
+                setTimeout(() => endGame("TIM PUTIH MENANG!"), 600);
+            } else {
+                // Lanjut ke soal berikutnya
+                setTimeout(() => {
+                    currentQIndex++;
+                    loadQuestion();
+                }, 1200);
+            }
+        }
+
+        function endGame(msg) {
+            winnerText.innerText = msg;
+            winnerOverlay.classList.add('active');
+        }
+
+        function restartGame() {
+            currentQIndex = 0;
+            ropePosition = 0;
+            ropeContainer.style.transform = `translate(0px, -50%)`;
+            winnerOverlay.classList.remove('active');
+            loadQuestion();
+        }
+
+        // Jalankan game saat dibuka
+        loadQuestion();
+    </script>
+</body>
+</html>
